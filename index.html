@@ -347,7 +347,7 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
    CONFIGURATION  — La Centrale PDP (Dispatch & Picking)
    ========================================================================= */
 const BRAND = "LA CENTRALE PDP";
-const APP_VERSION = "v5.49"; // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
+const APP_VERSION = "v5.50"; // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
 
 // URL de la console responsable (chargement.html) — ouverte depuis la tuile Admin.
 // ⚠️ À ajuster selon le déploiement réel.
@@ -1911,6 +1911,147 @@ function useAsk(){
   return [el, ask];
 }
 // v5.15 — Écran d'enlèvement en 2 onglets : 🚚 DISPATCH (1 personne) / 🛒 PICKING (1 personne).
+/* ═══════════ QR CODES RUNGIS — même format que l'appli Kelbongoo V11.74 (le chauffeur scanne dans Kelbongoo) ═══════════
+   1 étiquette ½ A4 par support (palette / dolly). QR = https://gvs93.github.io/kelbongoo/?rq=<ligne>~<n°>~<total>
+   <ligne> = identifiant de la ligne chauffeur Kelbongoo : enl_<id demande>_<index item> · enl_<id>_dolly_<lieu> (fromage).
+   Pas de QR : palettes « via Kelbongoo », PDP, emballages renvoyés à RUNGIS (destruction). */
+const KQR_APP = "https://gvs93.github.io/kelbongoo/";
+const KQR_LIBS = ["https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js","https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"];
+const KQR_COL = { ROB:"#E11D48", BIC:"#FF1F8E", TOL:"#0A84FF", PDP:"#7C3AED", BOR:"#FF6D00", STB:"#00B060", PDC:"#00A8B5" };
+const KQR_LONG = { ROB:"Robespierre", TOL:"Tolbiac", BIC:"Bichat", BOR:"Borrego", STB:"Saint-Blaise", PDC:"Place de Clichy" };
+const kqrSafe = (s) => String(s||"").replace(/[\/#\[\]\.$]/g,"_").slice(0,140);
+const kqrEsc = (s) => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// même ordre que Kelbongoo (kbEnlItems) : tableau sans trous, ou objet dans l'ordre des clés
+function kqrItems(r){ const it=r&&r.items; if(!it) return []; return Array.isArray(it)?it.filter(Boolean):Object.keys(it).map(k=>it[k]).filter(Boolean); }
+const kqrIso = (d) => { const m=String(d||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m?m[3]+"-"+m[2]+"-"+m[1]:String(d||""); };
+const kqrUnits = (n,w) => Array.from({length:Math.max(0,Math.min(40,Math.round(Number(n)||0)))},()=>w);
+// Lignes étiquetables d'une demande d'enlèvement (id = clé Firebase enlevements/<id>)
+function kqrLines(id, r){
+  const out=[]; if(!r) return out;
+  const day = r.status==="valide" && r.pickup ? r.pickup : (r.date || "");
+  kqrItems(r).forEach((it,i)=>{
+    const code=String(it.code||"?").toUpperCase();
+    if(it.kbg || code==="PDP" || code==="RUNGIS") return;
+    const dol=Number(it.dollies)>0, n=dol?Number(it.dollies):Number(it.n)>0?Number(it.n):(it.mergedWith?0:1);
+    const units=kqrUnits(n, dol?(it.roll?"Roll":"Dolly"):"Palette"); if(!units.length) return;
+    const pick=String(it.type||"").toUpperCase()==="PICKING";
+    out.push({ id:kqrSafe("enl_"+id+"_"+i), rid:id, site:code, cat:pick?"picking":"dispatch", units,
+      label:(pick?"📦 Picking":"🏭 Dispatch")+" · "+units.length+" "+(units.length>1?({Palette:"palettes",Roll:"rolls",Dolly:"dollies"}[units[0]]||units[0].toLowerCase()+"s"):units[0].toLowerCase()),
+      sub:[pick&&it.ref?"cde "+it.ref:"", it.express?"express":"", it.frais?"❄️ frais":"", it.zone==="froid"?"❄️ ch. froide":it.zone==="sec"?"▣ sec":""].filter(Boolean).join(" · "),
+      day, valid:r.status==="valide", liv:kqrIso(r.livraison&&r.livraison[code])||"" });
+  });
+  (Array.isArray(r.lieux)?r.lieux:[]).forEach(L=>{
+    if(!L||!L.code||!(Number(L.dolly)>0)) return; const code=String(L.code).toUpperCase(); if(code==="PDP"||code==="RUNGIS") return;
+    out.push({ id:kqrSafe("enl_"+id+"_dolly_"+code), rid:id, site:code, cat:"fromage", units:kqrUnits(L.dolly,"Dolly fromage"),
+      label:"🧀 Fromage · "+L.dolly+(Number(L.dolly)>1?" dollies":" dolly"), sub:L.dollyZone==="froid"?"❄️ ch. froide":"", day, valid:r.status==="valide", liv:kqrIso(r.livraison&&r.livraison[code])||"" });
+  });
+  return out;
+}
+function kqrLoadLib(){
+  if(window.qrcode) return Promise.resolve(window.qrcode);
+  const load=(src)=>new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=src; s.async=true; s.onload=ok; s.onerror=()=>ko(new Error("chargement QR impossible")); document.head.appendChild(s); });
+  return load(KQR_LIBS[0]).catch(()=>load(KQR_LIBS[1])).then(()=>{ if(!window.qrcode) throw new Error("générateur QR indisponible"); return window.qrcode; });
+}
+function kqrSvg(qrcode, text){
+  const q=qrcode(0,"M"); q.addData(text); q.make();
+  const n=q.getModuleCount(), m=2, z=n+m*2; let d="";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+z+' '+z+'" shape-rendering="crispEdges"><rect width="'+z+'" height="'+z+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+const kqrFr = (iso) => { const p=String(iso||"").split("-"); return p.length===3?p[2]+"/"+p[1]:String(iso||""); };
+// Ouvre la fenêtre d'impression (à appeler directement sur le clic : sinon le navigateur bloque la fenêtre)
+async function kqrPrint(lines, title){
+  const L=(lines||[]).filter(l=>l&&l.units&&l.units.length); const nb=L.reduce((a,l)=>a+l.units.length,0);
+  if(!nb) return 0;
+  const w=window.open("","_blank"); if(!w) throw new Error("Autorise les fenêtres pop-up pour imprimer");
+  w.document.write('<p style="font:20px sans-serif;padding:20px">Préparation des QR codes…</p>');
+  try{
+    const qrcode=await kqrLoadLib(); const out=[];
+    L.forEach(l=>{ const N=l.units.length, col=KQR_COL[l.site]||"#455a64";
+      l.units.forEach((u,i)=>{ const url=KQR_APP+"?rq="+encodeURIComponent(l.id+"~"+(i+1)+"~"+N);
+        out.push('<section class="lb"><div class="top" style="background:'+col+'"><span class="to">LIVRER À</span><span class="code">'+kqrEsc(l.site)+'</span><span class="nm">'+kqrEsc(KQR_LONG[l.site]||"")+'</span></div>'
+          +'<div class="mid"><div class="qr">'+kqrSvg(qrcode,url)+'</div><div class="info">'
+          +'<div class="cat">'+(l.cat==="picking"?"📦 Picking":l.cat==="fromage"?"🧀 Fromage":"🏭 Dispatch")+'</div>'
+          +'<div class="unit">'+kqrEsc(u)+' <b>'+(i+1)+'/'+N+'</b></div>'
+          +'<div class="det">'+kqrEsc(l.label)+'</div>'+(l.sub?'<div class="det">'+kqrEsc(l.sub)+'</div>':'')
+          +'<div class="day">🚚 '+(l.valid?'à prendre le '+kqrEsc(kqrFr(l.day))+(l.liv&&l.liv!==l.day?' · livraison '+kqrEsc(kqrFr(l.liv)):''):'demandé le '+kqrEsc(kqrFr(l.day))+' · en attente de Rungis')+'</div>'
+          +'</div></div><div class="foot">Chauffeur : scanne ce QR (appli Kelbongoo ou appareil photo) au chargement à PDP</div></section>'); }); });
+    const css='@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111}'
+      +'.lb{height:136mm;border:1.2mm solid #111;border-radius:5mm;overflow:hidden;display:flex;flex-direction:column;margin-bottom:6mm;page-break-inside:avoid;break-inside:avoid}'
+      +'.lb:nth-child(2n){page-break-after:always;break-after:page;margin-bottom:0}'
+      +'.top{color:#fff;display:flex;align-items:baseline;gap:5mm;padding:3mm 6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      +'.to{font-size:5mm;font-weight:700}.code{font-size:16mm;font-weight:900;line-height:1}.nm{font-size:7mm;font-weight:700}'
+      +'.mid{flex:1;display:flex;align-items:center;gap:6mm;padding:4mm 6mm}.qr{flex:0 0 92mm;height:92mm}.qr svg{width:92mm;height:92mm;display:block}'
+      +'.info{flex:1;min-width:0}.cat{font-size:9mm;font-weight:900}.unit{font-size:11mm;font-weight:700;margin-top:2mm}.unit b{font-size:14mm}'
+      +'.det{font-size:4.6mm;margin-top:2mm;color:#333}.day{font-size:5.2mm;font-weight:700;margin-top:3mm}.foot{font-size:3.8mm;color:#555;text-align:center;padding:0 4mm 2.5mm}';
+    w.document.open(); w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+kqrEsc(title||"QR Rungis")+'</title><style>'+css+'</style></head><body>'+out.join("")+'</body></html>'); w.document.close();
+    setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){ } },600);
+    return nb;
+  }catch(e){ try{ w.close(); }catch(_){ } throw e; }
+}
+// v5.50 — 🔳 QR CODES des palettes (même étiquette que Kelbongoo V11.74 : le chauffeur scanne dans l'appli Kelbongoo)
+//   Jour affiché = aujourd'hui (ou au choix) · rangé par type et par lieu · tout imprimer ou sélection.
+//   focusId : demande qu'on vient d'enregistrer → seules ses palettes sont cochées.
+function useEnlevementsRecents() {
+  const [v, setV] = useState(null);
+  useEffect(() => {
+    if (!firebaseReady) { setV([]); return; }
+    const ref = db.ref("enlevements").orderByChild("at").startAt(Date.now() - 21*86400000);
+    const h = (snap) => { const o = snap.val()||{}; setV(Object.keys(o).map(id => ({ id, ...(o[id]||{}) })).filter(x => x && x.status!=="annule")); };
+    ref.on("value", h); return () => ref.off("value", h);
+  }, []);
+  return v;
+}
+function QrPanel({ onClose, focusId }) {
+  const reqs = useEnlevementsRecents();
+  const [day, setDay] = useState(todayKey());
+  const [off, setOff] = useState({});
+  const [busy, setBusy] = useState(false);
+  const all = useMemo(() => { const out = []; (reqs||[]).forEach(r => kqrLines(r.id, r).forEach(l => out.push(l))); return out; }, [reqs]);
+  const focusDay = useMemo(() => { const l = focusId && all.find(x => x.rid === focusId); return l ? l.day : ""; }, [all, focusId]);
+  useEffect(() => { if (focusDay) setDay(focusDay); }, [focusDay]);
+  useEffect(() => { if (!focusId) return; const o = {}; all.forEach(l => { if (l.rid !== focusId) o[l.id] = 1; }); setOff(o); }, [focusId, all.length]);
+  const L = all.filter(l => l.day === day);
+  const sel = L.filter(l => !off[l.id]);
+  const n = (A) => A.reduce((a,l)=>a+l.units.length,0);
+  const days = [todayKey(), addDaysISO(todayKey(), 1)];
+  const print = async (A) => { setBusy(true); try { const k = await kqrPrint(A, "QR Rungis " + day); if (k) launchCelebration(k + " étiquette" + (k>1?"s":"") + " QR 🔳", "1 par palette / dolly · à coller bien visible"); } catch(e) { alert(e.message); } finally { setBusy(false); } };
+  const TYPES = [["picking","🛒 PICKING",PICKING_COLOR],["dispatch","🚚 DISPATCH",DISPATCH_COLOR],["fromage","🧀 DOLLY FROMAGE","#33691e"]];
+  return (
+    <div onClick={()=>!busy && onClose()} style={{position:"fixed", inset:0, background:"rgba(0,0,0,.55)", zIndex:260, display:"flex", alignItems:"flex-end", justifyContent:"center"}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:"#fff", borderRadius:"20px 20px 0 0", padding:14, width:"100%", maxWidth:720, maxHeight:"92vh", overflow:"auto"}}>
+        <div style={{display:"flex", alignItems:"center", gap:8}}>
+          <div style={{flex:1, fontSize:22, fontWeight:900}}>🔳 QR codes des palettes</div>
+          <button onClick={onClose} style={{minHeight:44, padding:"6px 14px", borderRadius:10, border:"2px solid #ddd", background:"#fff", fontWeight:900}}>✕</button>
+        </div>
+        <div style={{fontSize:13, color:"#555", marginTop:2}}>1 étiquette par palette / dolly. Le chauffeur la scanne au chargement : c'est validé tout seul.</div>
+        <div style={{display:"flex", gap:6, marginTop:10, flexWrap:"wrap"}}>
+          {days.map(d => <button key={d} onClick={()=>{ setDay(d); setOff({}); }} style={{flex:"1 1 30%", minHeight:50, borderRadius:12, fontWeight:900, fontSize:16, border:"3px solid #1565c0", background:day===d?"#1565c0":"#fff", color:day===d?"#fff":"#1565c0"}}>{d===todayKey()?"Aujourd'hui":"Demain"} · {fmtDateKey(d)}</button>)}
+          <input type="date" value={day} onChange={e=>{ if (e.target.value) { setDay(e.target.value); setOff({}); } }} style={{flex:"1 1 30%", minHeight:50, borderRadius:12, border:"3px solid #1565c0", fontSize:16, fontWeight:800, padding:"0 8px"}} />
+        </div>
+        {reqs===null && <div style={{padding:16, fontSize:16}}>Chargement…</div>}
+        {reqs!==null && !L.length && <div style={{padding:"22px 10px", textAlign:"center", fontSize:17, fontWeight:800, color:"#555"}}>Rien à étiqueter le {fmtDateKey(day)}.</div>}
+        {TYPES.map(([t, tl, tc]) => { const G = L.filter(l => l.cat===t); if (!G.length) return null; const sites = [...new Set(G.map(l=>l.site))].sort();
+          return (<div key={t} style={{marginTop:12, border:"3px solid "+tc, borderRadius:14, overflow:"hidden"}}>
+            <div style={{background:tc, color:"#fff", padding:"6px 12px", fontWeight:900, fontSize:16, display:"flex"}}><span style={{flex:1}}>{tl}</span><span>🔳 {n(G)}</span></div>
+            {sites.map(s => (<div key={s} style={{padding:"6px 10px", borderTop:"1px solid #eee"}}>
+              <div style={{fontWeight:900, fontSize:15, marginBottom:2}}><span style={{display:"inline-block", minWidth:44, textAlign:"center", background:siteColor(s), color:"#fff", borderRadius:6, padding:"1px 6px", marginRight:8}}>{s}</span>{STORE_LONG[s]||""}</div>
+              {G.filter(l=>l.site===s).map(l => (
+                <label key={l.id} style={{display:"flex", alignItems:"center", gap:10, padding:"8px 2px", cursor:"pointer", opacity:off[l.id]?.45:1}}>
+                  <input type="checkbox" checked={!off[l.id]} onChange={()=>setOff(o=>{ const x={...o}; if (x[l.id]) delete x[l.id]; else x[l.id]=1; return x; })} style={{width:26, height:26, flex:"0 0 auto"}} />
+                  <span style={{flex:1, minWidth:0}}><b style={{fontSize:15}}>{l.label}</b>{l.sub?<span style={{fontSize:12, color:"#666"}}> · {l.sub}</span>:null}{!l.valid && <span style={{display:"block", fontSize:12, fontWeight:800, color:"#e65100"}}>⏳ pas encore validée par Rungis (le QR marchera dès la validation)</span>}{focusId && l.rid===focusId && <span style={{display:"block", fontSize:12, fontWeight:800, color:"#1565c0"}}>👉 demande que tu viens d'enregistrer</span>}</span>
+                  <b style={{fontSize:18, color:"#1565c0"}}>🔳 {l.units.length}</b>
+                </label>))}
+            </div>))}
+          </div>); })}
+        {L.length > 0 && <div style={{position:"sticky", bottom:-14, background:"#fff", paddingTop:10, paddingBottom:14, marginTop:10, display:"flex", gap:8}}>
+          <button disabled={busy || !n(sel)} onClick={()=>print(sel)} style={{flex:2, minHeight:62, border:"none", borderRadius:14, background:n(sel)?"#1565c0":"#bdbdbd", color:"#fff", fontSize:18, fontWeight:900}}>{busy?"Préparation…":`🖨️ Imprimer la sélection (${n(sel)})`}</button>
+          <button disabled={busy} onClick={()=>print(L)} style={{flex:1, minHeight:62, borderRadius:14, border:"3px solid #1565c0", background:"#fff", color:"#1565c0", fontSize:15, fontWeight:900}}>Tout ({n(L)})</button>
+        </div>}
+      </div>
+    </div>
+  );
+}
 function EnlevementScreen({ operator, allSessions, allPicking, onBack }) {
   const dateKey = todayKey();
   const closes = usePalettesCloses(dateKey);
@@ -1927,6 +2068,8 @@ function EnlevementScreen({ operator, allSessions, allPicking, onBack }) {
   const [askEl, ask] = useAsk();
   const [fastAsk, setFastAsk] = useState(null);   // v5.27 — null | { r? } (r = demande déjà faite)
   const [ini, setIni] = useState("");
+  const [qr, setQr] = useState(null);          // v5.50 — null | { focus? } : panneau 🔳 QR codes
+  const [lastId, setLastId] = useState("");    // v5.50 — dernière demande enregistrée (bouton « imprimer ses QR »)
   const opBy = safeName(operator && operator.name);
   const myKey = useOwnerKey(operator);
   const reqs = useEnlevementsEnCours(allPicking);
@@ -2139,14 +2282,14 @@ function EnlevementScreen({ operator, allSessions, allPicking, onBack }) {
         try { await postJ(payload); } catch(_) {}
         const j = await postJ({ action:"fast-delivery", id, ini:fast, by:opBy });
         if (!j || !j.ok) throw new Error("FAST DELIVERY refusé : " + ((j && j.error) || "réponse invalide") + "\n\nLa demande reste enregistrée (mail Rungis à 23h59).");
-        setSending(false); setSel({}); setDolly({}); setPhotos({}); setMoves({}); setFastAsk(null); setIni("");
+        setSending(false); setSel({}); setDolly({}); setPhotos({}); setMoves({}); setFastAsk(null); setIni(""); setLastId(id);
         launchCelebration("⚡ FAST DELIVERY validé !", `${(j.lieux||[]).join(", ")} · récupération aujourd'hui · Rungis prévenu · BL partis · sur l'écran du chauffeur`);
         return;
       }
       // Photos + copie serveur en arrière-plan (l'écran ne reste plus bloqué sur « Enregistrement… »).
       try { fetch((ENLEVEMENT_URL||CODE_VERIFY_URL), { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) }).catch(()=>{}); } catch(_) {}
     } catch(e) { setSending(false); setFastAsk(null); await ask({ title:fast?"❌ FAST DELIVERY":"❌ Pas enregistré", text:(fast?"":"Erreur d'enregistrement : ")+e.message, ok:"OK", cancel:false, color:"#c62828" }); return; }
-    setSending(false); setSel({}); setDolly({}); setPhotos({}); setMoves({});
+    setSending(false); setSel({}); setDolly({}); setPhotos({}); setMoves({}); setLastId(id);
     launchCelebration("Demande enregistrée ! 🚛", `${totPal} palette(s)${totDolD?` · ${totDolD} dolly`:""}${totFro?` · ${totFro} 🧀`:""} · mail à Rungis à 23h59`);
   };
   // v5.27 — ⚡ FAST pour une demande déjà enregistrée
@@ -2169,7 +2312,7 @@ function EnlevementScreen({ operator, allSessions, allPicking, onBack }) {
       <div className="header" style={{background:"linear-gradient(135deg,#e65100,#ff9800)"}}><div className="header-row"><div>
         <h1>🚛 Demander un enlèvement</h1>
         <div className="sub">Rungis · {fmtDateKey(dateKey)} · mail automatique à 23h59 · {opBy}</div></div>
-        <div className="header-actions"><button className="header-btn" onClick={onBack}>← Retour</button></div></div></div>
+        <div className="header-actions"><button className="header-btn" onClick={()=>setQr({})} title="Imprimer les QR codes des palettes">🔳 QR</button><button className="header-btn" onClick={onBack}>← Retour</button></div></div></div>
       <div style={{padding:12, paddingBottom:150}}>
         <div style={{display:"flex", gap:8, marginBottom:10}}>{tab("D","🚚 DISPATCH",nD)}{tab("P","🛒 PICKING",nP)}</div>
         {legacyReqs.map(r => <div key={r.id} style={{border:"2px dashed #000", background:FLUO, borderRadius:10, padding:"6px 10px", marginBottom:8, fontSize:13, fontWeight:700}}>🧹 Ancienne demande bloquée ({fmtDateKey(r.date||"")} {fmtTime(r.at)}) <button onClick={()=>libererAncienneDemande(r, allPicking)} style={{marginLeft:8, padding:"4px 10px", borderRadius:8, border:"2px solid #b71c1c", color:"#b71c1c", background:"#fff", fontWeight:900}}>Libérer</button></div>)}
@@ -2209,7 +2352,9 @@ function EnlevementScreen({ operator, allSessions, allPicking, onBack }) {
           <button disabled={!built.length||sending} onClick={()=>setFastAsk({})} style={{flex:1, fontSize:15, fontWeight:900, padding:"14px 6px", borderRadius:12, border:"none", background:"#c62828", color:"#fff", opacity:built.length?1:.45}}>⚡ FAST<div style={{fontSize:11, fontWeight:700}}>aujourd'hui</div></button>
         </div>
         {!built.length && rows.length>0 && <div style={{fontSize:12, fontWeight:800, color:"#555", textAlign:"center", marginTop:6}}>👆 Coche d'abord une palette (« Toucher pour ajouter »)</div>}
+        {lastId && !built.length && <button onClick={()=>setQr({ focus:lastId })} style={{width:"100%", marginTop:8, minHeight:56, border:"none", borderRadius:12, background:"#111", color:"#fff", fontSize:17, fontWeight:900}}>🔳 Imprimer les QR de cette demande</button>}
       </div>
+      {qr && <QrPanel focusId={qr.focus||""} onClose={()=>setQr(null)} />}
       {fastAsk && <div onClick={()=>!sending && setFastAsk(null)} style={{position:"fixed", inset:0, background:"rgba(0,0,0,.55)", zIndex:250, display:"flex", alignItems:"center", justifyContent:"center", padding:14}}>
         <div onClick={e=>e.stopPropagation()} style={{background:"#fff", borderRadius:18, padding:16, maxWidth:460, width:"100%", maxHeight:"85vh", overflow:"auto"}}>
           <div style={{fontSize:22, fontWeight:900, color:"#c62828"}}>⚡ FAST DELIVERY aujourd'hui</div>
@@ -3672,6 +3817,8 @@ function ExpressScreen({ operator, onBack }) {
   const myKey = useOwnerKey(operator);
   const dateKey = todayKey();
   const [colis, setColis] = useState(() => [expNewColis()]);
+  const [qr, setQr] = useState(null);          // v5.50 — panneau 🔳 QR codes
+  const [lastId, setLastId] = useState("");
   const [cur, setCur] = useState(0);
   const [txt, setTxt] = useState("");            // ligne rapide (« 3 cartons huile d'olive »)
   const [paste, setPaste] = useState(false);     // coller un message entier
@@ -3754,7 +3901,9 @@ function ExpressScreen({ operator, onBack }) {
         const j = await post({ action:"fast-delivery", id, ini:fast, by:opBy });
         if (!j || !j.ok) throw new Error("FAST DELIVERY refusé : " + ((j && j.error) || "réponse invalide") + "\n\nLa demande reste enregistrée (mail Rungis à 23h59).");
         launchCelebration("⚡ FAST DELIVERY validé !", `${(j.lieux||[]).join(", ")} · récupération aujourd'hui · Rungis prévenu · BL partis · sur l'écran du chauffeur`);
+        if (kqrLines(id, rec).length) setLastId(id);
       } else {
+        if (kqrLines(id, rec).length) setLastId(id);
         try { fetch(ENLEVEMENT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) }).catch(()=>{}); } catch(_) {}
         launchCelebration("Demande express enregistrée ! 🚛", `${items.length} colis${adds.length?` + ${adds.length} palette(s) complétée(s)`:""} · mail à Rungis à 23h59`);
       }
@@ -3778,7 +3927,9 @@ function ExpressScreen({ operator, onBack }) {
       <div className="header" style={{background:"linear-gradient(135deg,#6a1b9a,#ab47bc)"}}><div className="header-row"><div>
         <h1>⚡ Ajout express</h1>
         <div className="sub">Palette / dolly hors process · {fmtDateKey(dateKey)} · {opBy}</div></div>
-        <div className="header-actions"><button className="header-btn" onClick={onBack}>← Retour</button></div></div></div>
+        <div className="header-actions"><button className="header-btn" onClick={()=>setQr({})} title="Imprimer les QR codes des palettes">🔳 QR</button><button className="header-btn" onClick={onBack}>← Retour</button></div></div></div>
+      {qr && <QrPanel focusId={qr.focus||""} onClose={()=>setQr(null)} />}
+      {lastId && <div style={{padding:"10px 12px 0"}}><button onClick={()=>{ setQr({ focus:lastId }); setLastId(""); }} style={{width:"100%", minHeight:56, border:"none", borderRadius:12, background:"#111", color:"#fff", fontSize:17, fontWeight:900}}>🔳 Imprimer les QR de la palette express</button></div>}
       <div style={{padding:12, paddingBottom:170}}>
         {/* onglets colis */}
         <div style={{display:"flex", gap:6, flexWrap:"wrap", marginBottom:10}}>
