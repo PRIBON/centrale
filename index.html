@@ -347,7 +347,7 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
    CONFIGURATION  — La Centrale PDP (Dispatch & Picking)
    ========================================================================= */
 const BRAND = "LA CENTRALE PDP";
-const APP_VERSION = "v5.52"; // v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
+const APP_VERSION = "v5.53"; // v5.53 = 💬 Chat avec le bureau (Master Kelbongoo + Console) : « Discussion » (on répond) ou « À valider » (initiales), présence des opérateurs ·  🎄 Sapins : plus de « Chargement… » sans fin quand la session de la base a expiré (accès rouvert tout seul, sinon message clair + « Retaper mon code ») ; récap sapins robuste (lignes sans magasin) · v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
 
 // URL de la console responsable (chargement.html) — ouverte depuis la tuile Admin.
 // ⚠️ À ajuster selon le déploiement réel.
@@ -4535,7 +4535,7 @@ function sapPropLines(n1, config, d, sk, cmds, receps){ var p = sapPlan(n1, conf
 function sapAttendu(recups, livrs, d, sk){ var l = ((livrs||{})[d]||{})[sk]; if (l && l.lines) return l.lines; var rc = (recups||{})[d]; return (rc && rc.dispatch) ? (rc.dispatch[sk] || {}) : null; }
 /* Répartition au prorata (méthode des plus forts restes). want = {mag:n}, total = n disponibles */
 function sapProrata(want, total){
-  var ks = Object.keys(want).filter(function(k){ return sapNum(want[k])>0; }), W = 0, res = {}, rest = [];
+  want = want || {}; var ks = Object.keys(want).filter(function(k){ return sapNum(want[k])>0; }), W = 0, res = {}, rest = [];
   ks.forEach(function(k){ W += sapNum(want[k]); });
   if (!W || total<=0){ ks.forEach(function(k){ res[k]=0; }); return res; }
   var given = 0;
@@ -4549,7 +4549,7 @@ function sapDispatch(recap, recupLines){
   var disp = {}; SAP_STORES.forEach(function(s){ disp[s.k] = {}; });
   var manque = {};   // mag -> L -> manquant
   SAP_LINES.forEach(function(L){
-    var r = recap[L.k] || { tot:0, par:{} }, rl = (recupLines||{})[L.k] || {};
+    var r0 = (recap||{})[L.k] || {}, r = { tot: sapNum(r0.tot), par: r0.par || {} }, rl = (recupLines||{})[L.k] || {};   // v5.53 — « par » vide absent dans la base
     var pris = rl.pris!=null ? sapNum(rl.pris) : r.tot;
     var a = sapProrata(r.par, pris);
     Object.keys(r.par).forEach(function(m){ var g = a[m]||0; if (g) disp[m][L.k] = (disp[m][L.k]||0) + g; var miss = sapNum(r.par[m]) - g; if (miss>0) (manque[m]=manque[m]||{})[L.k]=miss; });
@@ -4931,6 +4931,7 @@ function SapinLogin({ onLogin, onBack }) {
       const mine = (j.stores||[]).filter(k => sapStore(k) && !sapStore(k).masterCmd && !sapStore(k).test);   // Kelbongoo : jamais avec un code (commande = console master)
       if (!mine.length) { setErr(`${j.name} : ton code n'est relié à aucun magasin (Montreuil, Tolbiac, Bichat) dans le registre.`); return; }
       const s = { name:j.name, stores:mine, master:false, cur:mine[0] };
+      try { if (!pribonHasSession()) await pribonEnsure(code); } catch(_){}   // v5.53 — base fermée : le même code ouvre l'accès aux données sapins
       sapinSessSet(s); onLogin(s);
     } catch(e) { setErr(e.message); }
     finally { setBusy(false); setCode(""); }
@@ -4968,6 +4969,14 @@ function SapinScreen({ onBack }) {
   const [cele, setCele] = useState(null);
   const D = useSapinData();
   useEffect(() => { window.__centraleModule = "sapin"; return () => { window.__centraleModule = null; }; }, []);
+  // v5.53 — base fermée : sans session valide les données ne viennent jamais (« Chargement… » sans fin).
+  //   On rouvre l'accès tout seul ; si ça ne suffit pas au bout de 8 s, message clair + reconnexion.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (D.n1 !== undefined) { setStuck(false); return; }
+    if (!pribonHasSession()) pribonRelogin().catch(()=>{});
+    const t = setTimeout(() => setStuck(true), 8000); return () => clearTimeout(t);
+  }, [D.n1 === undefined, sess && sess.name]);
   if (!sess) return <SapinLogin onLogin={s=>{ setSess(s); setView("home"); }} onBack={onBack} />;
   const storeKeys = sess.master ? SAP_STORES.map(s=>s.k) : (sess.stores||[]).filter(k => sapStore(k) && !sapStore(k).masterCmd && !sapStore(k).test);
   const logout = () => { sapinSessSet(null); setSess(null); };
@@ -4994,7 +5003,13 @@ function SapinScreen({ onBack }) {
         <div className="sub">{view==="recep" ? "Réception des sapins" : view==="cmd" ? "Commande de sapins" : "Commande et réception des sapins"}</div>
         {storeKeys.length > 1 && <div className="stores">{storeKeys.map(k => <button key={k} className={k===sk?"on":""} onClick={()=>switchStore(k)}>{sapStore(k).short}</button>)}</div>}
       </div>
-      {!ready && <div className="sap-body">Chargement…</div>}
+      {!ready && !stuck && <div className="sap-body">Chargement…</div>}
+      {!ready && stuck && <div className="sap-body"><div className="sap-info warn" style={{fontSize:17, lineHeight:1.4}}>
+        🔒 <b>L'accès aux données sapins a expiré</b> (sécurité : la connexion dure 12 à 14 h).<br/>Retape ton code pour le rouvrir.
+        <div style={{display:"flex", gap:8, marginTop:12, flexWrap:"wrap"}}>
+          <button className="sap-btn" style={{minHeight:52, padding:"0 18px", borderRadius:14, border:"none", background:"#123B2C", color:"#fff", fontSize:17, fontWeight:800}} onClick={()=>{ try { localStorage.removeItem("centrale_sess_exp"); } catch(_){} logout(); }}>🔑 Retaper mon code</button>
+          <button style={{minHeight:52, padding:"0 18px", borderRadius:14, border:"2px solid #DCE4DF", background:"#fff", fontSize:16, fontWeight:700}} onClick={()=>location.reload()}>🔄 Recharger</button>
+        </div></div></div>}
       {ready && !D.n1 && <div className="sap-body"><div className="sap-info warn">Les données sapins ne sont pas prêtes : le serveur Sapins n'est pas encore installé.</div></div>}
       {ready && D.n1 && view==="home" && <SapinHome D={D} sk={sk} act={act} onGo={setView} sess={sess} />}
       {ready && D.n1 && view==="cmd" && !(st.masterCmd && !sess.master) && !st.consoleCmd && <SapinCommande D={D} sk={sk} act={act} sess={sess} onDone={(t)=>{ setCele(t); setView("home"); }} />}
@@ -7529,6 +7544,7 @@ function PickingScreen({ pickingId, pick, operator, onLeave, onEnlevement }) {
 function App() {
   // Module courant : null (menu) | dispatch | decoupe | vin | reception | admin
   const [module, setModule] = useState(null);
+  useEffect(() => { window.__centraleMod = module || "menu"; }, [module]);   // v5.53 — pour la présence du chat
   // v5.44 — tablette déjà ouverte avec un code : jeton récupéré en arrière-plan (une fois au démarrage).
   useEffect(() => { try { pribonEnsure(localStorage.getItem("centrale_op_code")||""); } catch(e){} }, []);
   // Opérateur (login par code) — partagé entre modules, persistant.
@@ -7800,8 +7816,112 @@ function App() {
   return <ModuleSelect onPick={pickModule} onResetCache={handleResetCache} operator={operator} onLogout={logout} />;
 }
 
+
+/* =========================================================================
+   v5.53 — 💬 CHAT AVEC LE BUREAU (Master Kelbongoo + Console responsable)
+   Base : nœud chat/ (base Centrale, fermée : session obligatoire).
+     chat/presence/<appareil> = { name, module, app:"centrale", at }  (toutes les 60 s, nom de l'opérateur connecté)
+     chat/msgs/<id> = { to:<appareil>, toName, mode:"chat"|"ack", status:"open"|"new"|"answered"|"done", at,
+                        fromApp:"master"|"console", userReadAt, thread:[{ by:"bureau"|"equipe", from, text, at, ack? }] }
+   « Discussion » : popup qui ouvre le fil, l'opérateur répond. « À valider » : popup, on valide avec ses initiales.
+   Textes affichés en texte React (jamais en HTML) → pas d'injection.
+   ========================================================================= */
+const CHAT_DEV_KEY = "centrale_chat_dev";
+function chatDevId(){ try { let d = localStorage.getItem(CHAT_DEV_KEY); if (!d || !/^[a-z0-9]{8,24}$/.test(d)) { d = "c" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); localStorage.setItem(CHAT_DEV_KEY, d); } return d; } catch(e){ return "nodev"; } }
+function chatMyName(){
+  try {
+    const at = parseInt(localStorage.getItem("centrale_op_at")||"0",10), nm = localStorage.getItem("centrale_op_name")||"";
+    if (nm && !opIsNameless(nm) && (!at || Date.now()-at < CODE_SESSION_TTL_MS)) return nm;
+    const sp = JSON.parse(localStorage.getItem("centrale_sapin_sess")||"null"); if (sp && sp.name) return String(sp.name);
+  } catch(e){}
+  return "";
+}
+const CHAT_MODS = { menu:"Menu", dispatch:"Dispatch & Picking", decoupe:"Découpe fromage", vin:"Inventaire vin", sapin:"Sapins", express:"Ajout express", suivi:"Suivi palettes", admin:"Console" };
+const chatArr = (t) => Array.isArray(t) ? t.filter(Boolean) : Object.values(t || {}).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0));
+const chatHm = (ts) => { try { return new Date(ts).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }); } catch(e){ return ""; } };
+function chatIni(n){ const p = String(n||"").trim().split(/\s+/); return ((p[0]||"").charAt(0) + (p.length>1 ? p[p.length-1].charAt(0) : "")).toUpperCase(); }
+
+function CentraleChat(){
+  const dev = useMemo(() => chatDevId(), []);
+  const [name, setName] = useState(() => chatMyName());
+  const [msgs, setMsgs] = useState({});
+  const [open, setOpen] = useState(null);      // id du fil ouvert
+  const [txt, setTxt] = useState("");
+  const [ini, setIni] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  // nom de l'opérateur connecté (relu toutes les 10 s : connexion / déconnexion dans un module)
+  useEffect(() => { const t = setInterval(() => setName(chatMyName()), 10000); return () => clearInterval(t); }, []);
+  // présence (60 s) : le bureau voit qui est connecté à la Centrale
+  useEffect(() => {
+    if (!firebaseReady || !name) return;
+    const beat = () => { if (document.visibilityState === "hidden") return;
+      db.ref("chat/presence/" + dev).set({ name:String(name).slice(0,60), module:CHAT_MODS[window.__centraleMod] || "Centrale", app:"centrale", at:Date.now() }).catch(()=>{}); };
+    beat(); const t = setInterval(beat, 60000);
+    const vis = () => { if (document.visibilityState === "visible") beat(); }; document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
+  }, [name, dev]);
+  // messages adressés à CET appareil
+  useEffect(() => {
+    if (!firebaseReady) return;
+    const ref = db.ref("chat/msgs").orderByChild("to").equalTo(dev);
+    const cb = s => setMsgs(s.val() || {});
+    ref.on("value", cb); return () => ref.off("value", cb);
+  }, [dev]);
+  const list = Object.keys(msgs).map(id => ({ id, ...msgs[id], thread: chatArr(msgs[id].thread) })).filter(m => m.status !== "done").sort((a,b)=>(a.at||0)-(b.at||0));
+  const unread = m => { const lb = m.thread.filter(t => t.by === "bureau").pop(); return !!lb && (lb.at||0) > (m.userReadAt||0); };
+  const toAck = list.find(m => m.mode === "ack");
+  const pending = list.filter(m => m.mode !== "ack" && unread(m));
+  const cur = open ? list.find(m => m.id === open) : null;
+  // un nouveau message du bureau ouvre le fil tout seul
+  useEffect(() => { if (!open && pending.length) setOpen(pending[0].id); }, [pending.map(m=>m.id).join()]);
+  useEffect(() => { if (cur && unread(cur)) db.ref("chat/msgs/" + cur.id).update({ userReadAt:Date.now() }).catch(()=>{}); }, [cur && cur.id, cur && cur.thread.length]);
+  const reply = async () => {
+    const t = txt.trim(); if (!t || !cur) return; setBusy(true); setErr("");
+    try { const th = cur.thread.concat([{ by:"equipe", from:String(name||"Centrale").slice(0,60), text:t.slice(0,1000), at:Date.now() }]).slice(-60);
+      await db.ref("chat/msgs/" + cur.id).update({ thread:th, status:"new", userReadAt:Date.now() }); setTxt(""); }
+    catch(e){ setErr("Pas envoyé : " + (e.message||e)); } finally { setBusy(false); }
+  };
+  const ack = async () => {
+    const i = ini.trim().toUpperCase().replace(/[^A-ZÀ-Ÿ]/g, "").slice(0,4); if (!i || !toAck) { setErr("Tape tes initiales"); return; } setBusy(true); setErr("");
+    try { const th = toAck.thread.concat([{ by:"equipe", from:String(name||i).slice(0,60), text:"✅ Lu et validé", ack:i, at:Date.now() }]).slice(-60);
+      await db.ref("chat/msgs/" + toAck.id).update({ thread:th, status:"done", userReadAt:Date.now() }); setIni(""); }
+    catch(e){ setErr("Pas enregistré : " + (e.message||e)); } finally { setBusy(false); }
+  };
+  const box = { position:"fixed", inset:0, zIndex:99990, background:"rgba(0,0,0,.6)", display:"flex", alignItems:"center", justifyContent:"center", padding:12 };
+  const card = { width:"100%", maxWidth:480, maxHeight:"90vh", overflowY:"auto", background:"#fff", color:"#1b1b1b", borderRadius:20, boxShadow:"0 10px 40px rgba(0,0,0,.35)" };
+  const bureauName = m => { const f = m.thread.find(t => t.by === "bureau"); return (f && f.from) || (m.fromApp === "console" ? "Responsable" : "Bureau"); };
+  if (toAck) return (
+    <div style={box}><div style={card}>
+      <div style={{ background:"#1a4d2e", color:"#fff", padding:"14px 16px", borderRadius:"20px 20px 0 0" }}>
+        <div style={{ fontSize:22, fontWeight:900 }}>📣 Message de {bureauName(toAck)}</div>
+        <div style={{ fontSize:14, opacity:.9 }}>À lire et valider avec tes initiales</div></div>
+      <div style={{ padding:16 }}>
+        {toAck.thread.filter(t => t.by === "bureau").map((t,k) => <div key={k} style={{ fontSize:20, fontWeight:700, lineHeight:1.4, whiteSpace:"pre-wrap", marginBottom:8 }}>{t.text}</div>)}
+        <input value={ini} onChange={e=>setIni(e.target.value)} placeholder="Tes initiales" maxLength={4} style={{ width:"100%", boxSizing:"border-box", minHeight:58, fontSize:24, fontWeight:800, textAlign:"center", borderRadius:14, border:"2px solid #c8d3cc", marginTop:6 }} />
+        {err && <div style={{ color:"#c62828", fontWeight:700, marginTop:6 }}>{err}</div>}
+        <button disabled={busy} onClick={ack} style={{ width:"100%", minHeight:62, marginTop:10, borderRadius:14, border:"none", background:"#2e7d32", color:"#fff", fontSize:21, fontWeight:900 }}>{busy ? "⏳…" : "✅ J'ai lu, je valide"}</button>
+      </div></div></div>);
+  if (cur) return (
+    <div style={box} onClick={()=>setOpen(null)}><div style={card} onClick={e=>e.stopPropagation()}>
+      <div style={{ background:"#1565c0", color:"#fff", padding:"12px 16px", borderRadius:"20px 20px 0 0", display:"flex", alignItems:"center", gap:8 }}>
+        <div style={{ flex:1 }}><div style={{ fontSize:20, fontWeight:900 }}>💬 {bureauName(cur)}</div><div style={{ fontSize:13, opacity:.9 }}>{cur.fromApp === "console" ? "Console responsable" : "Bureau Kelbongoo"}</div></div>
+        <button onClick={()=>setOpen(null)} style={{ width:44, height:44, borderRadius:22, border:"none", background:"rgba(255,255,255,.2)", color:"#fff", fontSize:20, fontWeight:900 }}>✕</button></div>
+      <div style={{ padding:12 }}>
+        {cur.thread.map((t,k) => <div key={k} style={{ display:"flex", justifyContent: t.by === "equipe" ? "flex-end" : "flex-start", margin:"6px 0" }}>
+          <div style={{ maxWidth:"85%", background: t.by === "equipe" ? "#e8f5e9" : "#eef3fb", borderRadius:14, padding:"8px 12px" }}>
+            <div style={{ fontSize:12, color:"#607d8b", fontWeight:700 }}>{t.from || ""} · {chatHm(t.at)}</div>
+            <div style={{ fontSize:18, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>{t.text}</div></div></div>)}
+        <div style={{ display:"flex", gap:8, marginTop:10 }}>
+          <textarea value={txt} onChange={e=>setTxt(e.target.value)} rows={2} placeholder="Ta réponse…" style={{ flex:1, fontSize:18, padding:"10px 12px", borderRadius:12, border:"2px solid #c8d3cc" }} />
+          <button disabled={busy || !txt.trim()} onClick={reply} style={{ width:70, borderRadius:12, border:"none", background:"#1565c0", color:"#fff", fontSize:26, fontWeight:900 }}>➤</button></div>
+        {err && <div style={{ color:"#c62828", fontWeight:700, marginTop:6 }}>{err}</div>}
+      </div></div></div>);
+  if (!list.length) return null;
+  return <button onClick={()=>setOpen(list[list.length-1].id)} aria-label="Messages du bureau" style={{ position:"fixed", right:14, bottom:34, zIndex:99980, width:62, height:62, borderRadius:31, border:"none", background:"#1565c0", color:"#fff", fontSize:28, boxShadow:"0 4px 14px rgba(0,0,0,.3)" }}>💬</button>;
+}
 try {
-  ReactDOM.createRoot(document.getElementById("root")).render(<><App /><div style={{position:"fixed", right:8, bottom:6, zIndex:99999, fontSize:11, fontWeight:700, color:"#5F6F66", background:"rgba(255,255,255,.85)", borderRadius:8, padding:"2px 7px", pointerEvents:"none"}}>La Centrale {APP_VERSION} <PribonBadge /></div></>);
+  ReactDOM.createRoot(document.getElementById("root")).render(<><App /><CentraleChat /><div style={{position:"fixed", right:8, bottom:6, zIndex:99999, fontSize:11, fontWeight:700, color:"#5F6F66", background:"rgba(255,255,255,.85)", borderRadius:8, padding:"2px 7px", pointerEvents:"none"}}>La Centrale {APP_VERSION} <PribonBadge /></div></>);
 } catch (e) {
   console.error("Rendu impossible", e);
   if (window.showBootError) window.showBootError("Erreur au démarrage de l'application.");
