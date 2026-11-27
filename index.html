@@ -347,7 +347,7 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
    CONFIGURATION  — La Centrale PDP (Dispatch & Picking)
    ========================================================================= */
 const BRAND = "LA CENTRALE PDP";
-const APP_VERSION = "v5.53"; // v5.53 = 💬 Chat avec le bureau (Master Kelbongoo + Console) : « Discussion » (on répond) ou « À valider » (initiales), présence des opérateurs ·  🎄 Sapins : plus de « Chargement… » sans fin quand la session de la base a expiré (accès rouvert tout seul, sinon message clair + « Retaper mon code ») ; récap sapins robuste (lignes sans magasin) · v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
+const APP_VERSION = "v5.54"; // v5.54 = 🎄 Sapins désactivés (Kelbongoo › Master › Réglages › Saisonnier, sapins/config/off) → tuile Sapins retirée de l'accueil · v5.53 = 💬 Chat avec le bureau (Master Kelbongoo + Console) : « Discussion » (on répond) ou « À valider » (initiales), présence des opérateurs ·  🎄 Sapins : plus de « Chargement… » sans fin quand la session de la base a expiré (accès rouvert tout seul, sinon message clair + « Retaper mon code ») ; récap sapins robuste (lignes sans magasin) · v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
 
 // URL de la console responsable (chargement.html) — ouverte depuis la tuile Admin.
 // ⚠️ À ajuster selon le déploiement réel.
@@ -5296,20 +5296,41 @@ function SapinReception({ D, sk, act, sess, onDone }) {
   );
 }
 
+/* v5.54 — 🎄 Sapins désactivés depuis Kelbongoo (Master › Réglages › Saisonnier) : sapins/config/off = true → tuile et module retirés.
+   Lecture seule ; tant que la base refuse (pas de session), la tuile reste affichée. */
+function useSapinOff(){
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    if (!firebaseReady) return;
+    // refus de la base (pas encore de session) : l'écoute est relancée seule à l'ouverture de session (garde v5.52 sur ref.on)
+    let ref = null; const cb = s => setOff(s.val() === true);
+    try { ref = db.ref("sapins/config/off"); ref.on("value", cb, () => {}); } catch(_){}
+    return () => { try { if (ref) ref.off("value", cb); } catch(_){} };
+  }, []);
+  return off;
+}
+function SapinGate({ onBack }) {
+  const off = useSapinOff();
+  useEffect(() => { if (off) onBack(); }, [off]);
+  if (off) return null;
+  return <SapinScreen onBack={onBack} />;
+}
+
 function ModuleSelect({ onPick, onResetCache, operator, onLogout }) {
+  const sapOff = useSapinOff();
   return (
     <div className="land">
       <div className="land-logo">{BRAND}</div>
       <div className="land-tag">Entrepôt Porte de Pantin — choisis un module</div>
       <div className="mod-grid">
-        {/* v5.31 — 🎄 Sapins de Noël */}
-        <div className="mod-tile" style={{borderTop:"4px solid #c62828", gridColumn:"1 / -1", flexDirection:"row", textAlign:"left", gap:14, background:"linear-gradient(135deg,#fff,#fff5f5)"}} onClick={()=>onPick("sapin")}>
+        {/* v5.31 — 🎄 Sapins de Noël (v5.54 : masqué quand désactivés) */}
+        {!sapOff && <div className="mod-tile" style={{borderTop:"4px solid #c62828", gridColumn:"1 / -1", flexDirection:"row", textAlign:"left", gap:14, background:"linear-gradient(135deg,#fff,#fff5f5)"}} onClick={()=>onPick("sapin")}>
           <div className="mt-art" style={{width:120, flex:"0 0 120px"}}><ArtSapin h={96}/></div>
           <div style={{flex:1, minWidth:0}}>
             <div className="mt-name">🎄 Sapins de Noël</div>
             <div className="mt-sub" style={{marginTop:4}}>Magasins : commander les sapins pour chaque récupération Rungis et faire la réception · ton code = ton magasin</div>
           </div>
-        </div>
+        </div>}
         <div className="mod-tile palette" onClick={()=>onPick("dispatch")}>
           <div className="mt-art"><ArtPalette/></div>
           <div className="mt-name">Dispatch &amp; Picking</div>
@@ -7772,7 +7793,7 @@ function App() {
   if (module===null) return <ModuleSelect onPick={pickModule} onResetCache={handleResetCache} operator={operator} onLogout={logout} />;
 
   // ===== v5.31 — 🎄 SAPINS (code magasin propre au module) =====
-  if (module==="sapin") return <SapinScreen onBack={()=>setModule(null)} />;
+  if (module==="sapin") return <SapinGate onBack={()=>setModule(null)} />;
 
   // ===== v5.24 — 🟫 SUIVI PALETTES (lecture seule, sans code) =====
   if (module==="suivi") return <SuiviPalettesScreen onBack={()=>setModule(null)} />;
