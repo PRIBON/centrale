@@ -347,7 +347,7 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
    CONFIGURATION  — La Centrale PDP (Dispatch & Picking)
    ========================================================================= */
 const BRAND = "LA CENTRALE PDP";
-const APP_VERSION = "v5.55"; // v5.55 = 🎄 Sapins : le code d'un salarié magasin (case BICHAT / ROBESPIERRE / TOLBIAC) rouvre bien l'accès aux données (avant : seuls DISPATCH PALETTE / DECOUPE FROMAGE → « accès expiré » sans fin) · v5.54 = 🎄 Sapins désactivés (Kelbongoo › Master › Réglages › Saisonnier, sapins/config/off) → tuile Sapins retirée de l'accueil · v5.53 = 💬 Chat avec le bureau (Master Kelbongoo + Console) : « Discussion » (on répond) ou « À valider » (initiales), présence des opérateurs ·  🎄 Sapins : plus de « Chargement… » sans fin quand la session de la base a expiré (accès rouvert tout seul, sinon message clair + « Retaper mon code ») ; récap sapins robuste (lignes sans magasin) · v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
+const APP_VERSION = "v5.56"; // v5.56 = 🎄 Sapins réception : sans livraison notée par le chauffeur, rien n'est pré-rempli (compter chaque ligne) + « Les sapins sont bien arrivés ? » avant le BL ; master : 🗑 supprimer une réception faite par erreur (+ BL) · v5.55 = 🎄 Sapins : le code d'un salarié magasin (case BICHAT / ROBESPIERRE / TOLBIAC) rouvre bien l'accès aux données (avant : seuls DISPATCH PALETTE / DECOUPE FROMAGE → « accès expiré » sans fin) · v5.54 = 🎄 Sapins désactivés (Kelbongoo › Master › Réglages › Saisonnier, sapins/config/off) → tuile Sapins retirée de l'accueil · v5.53 = 💬 Chat avec le bureau (Master Kelbongoo + Console) : « Discussion » (on répond) ou « À valider » (initiales), présence des opérateurs ·  🎄 Sapins : plus de « Chargement… » sans fin quand la session de la base a expiré (accès rouvert tout seul, sinon message clair + « Retaper mon code ») ; récap sapins robuste (lignes sans magasin) · v5.52 = 🔐 Base fermée : toute écriture refusée → session rouverte + réessai ; écoutes refusées relancées à l'ouverture de session (poids/noms fromages, Sapins…) ; traçabilité fromage avec vrai message d'erreur · v5.51 = v5.51 = 🎄 Sapins : adresse du serveur en dur (base fermée → « Serveur Sapins pas encore installé ») · // v5.50 = 🔳 QR codes des palettes (Demander un enlèvement + Ajout express : bouton 🔳 QR, jour au choix, par type et lieu, tout / sélection ; même étiquette que Kelbongoo V11.74, scan chauffeur) // v5.49 = mise à jour OBLIGATOIRE comme Kelbongoo (popup bloquante, auto 30 s, silencieuse en arrière-plan, vérif chaque minute) // v5.48 = Sapins : mails @probon.fr remis (+ @probon.org en secours) // v5.47 = Sapins : accueil Commande/Réception + Père Noël, inventaire obligatoire la veille avec stock PDV, alerte commande < prévu // v5.46 = jeton de session envoyé aux scripts // v5.45 = connexion sécurisée étape A : session anonyme + session ouverte par le registre (cadenas 🔒 à côté de la version) // v5.43 = sécurité : contrôle admin côté serveur, plus de liste d'adresses ni d'accès de secours dans le fichier, connexion @probon.org acceptée // v5.41 = Kelbongoo : la proposition ne part plus toute seule (mail à rr@ la veille) // v5.40 = Bichat commande dans la Centrale (sans prévision), magasin test master avec choix du jour // v5.39 = cœur sapins commun à jour (calendrier, déplacement de jour) // v5.38 = version affichée, URL serveur Sapins corrigée, messages d'erreur clairs // v5.37 = habillage Noël (guirlande, neige, sapin décoré), code sur 6 points, plus de liste admin affichée // v5.36 = prévision envoyée par défaut, Bichat = commande console, réception sans note // v5.35 = Kelbongoo : commande sapins réservée au master // v5.34 = réception magasin libre : attendu = ce que le chauffeur a déposé (sapins/livr) // v5.32 = v5.31 13h30 (master Google, Bichat sans proposition, pas de commande = 0, mail Rungis 2h) — numéro monté car une v5.31 antérieure est déjà en ligne
 
 // URL de la console responsable (chargement.html) — ouverte depuis la tuile Admin.
 // ⚠️ À ajuster selon le déploiement réel.
@@ -5265,9 +5265,28 @@ function SapinReception({ D, sk, act, sess, onDone }) {
   const expected = disp || (c.at ? c.reel : null) || {};
   const keys = Array.from(new Set(sapStore(sk).lines.concat(Object.keys(expected)))).filter(k => sapNum(expected[k]) > 0 || (r0 && r0.lines && sapNum(r0.lines[k]) > 0));
   const [q, setQ] = useState({}), [ask, setAsk] = useState(null), [busy, setBusy] = useState(false), [edit, setEdit] = useState(false);
-  useEffect(() => { const b = {}; keys.forEach(k => { b[k] = r0 && r0.lines ? sapNum(r0.lines[k]) : sapNum(expected[k]); }); setQ(b); setEdit(!r0); }, [d, sk, r0 && r0.at]);
+  const [sure, setSure] = useState(false);
+  // v5.56 — sans livraison notée par le chauffeur, rien n'est pré-rempli : le magasin COMPTE chaque ligne (incident Tolbiac 03/12 :
+  //   réception validée avec la commande pré-remplie alors que rien n'était livré → BL envoyé à tort). Le master garde le pré-rempli.
+  const blind = !lv && !r0 && !sess.master && !test;
+  useEffect(() => { const b = {}; keys.forEach(k => { b[k] = r0 && r0.lines ? sapNum(r0.lines[k]) : (blind ? "" : sapNum(expected[k])); }); setQ(b); setEdit(!r0); setSure(false); }, [d, sk, r0 && r0.at]);
   if (!dates.length) return <div className="sap-body"><div className="sap-info" style={{textAlign:"center"}}>Rien à réceptionner pour l'instant.</div></div>;
   const diffs = keys.filter(k => sapNum(q[k]) !== sapNum(expected[k]));
+  const empty = keys.filter(k => q[k] === "" || q[k] == null).length;
+  // v5.56 — master : supprimer une réception faite par erreur (+ BL), archivée dans recep_hist / bl_hist
+  const delRecep = async () => {
+    const b = (((D.bl||{})[d]||{})[sk]) || null;
+    if (!window.confirm(`Supprimer la réception ${sapStore(sk).short} du ${sapDayFr(d, true)} ?${b ? `\n\nLe BL / facture ${b.num||""} est annulé aussi.` : ""}\n\nLe magasin devra refaire sa réception. Préviens-le de ne PAS importer le .txt G5 de cette réception.`)) return;
+    setBusy(true);
+    try {
+      const at = Date.now();
+      if (r0) await db.ref(`sapins/recep_hist/${d}/${sk}`).push({ ...r0, deletedAt:at, deletedBy:sess.name });
+      if (b) await db.ref(`sapins/bl_hist/${d}/${sk}`).push({ ...b, deletedAt:at, deletedBy:sess.name });
+      await db.ref(`sapins/recep/${d}/${sk}`).remove();
+      await db.ref(`sapins/bl/${d}/${sk}`).remove();
+      onDone({ title:"Réception supprimée", sub:`${sapStore(sk).short} · ${sapDayFr(d, true)}` });
+    } catch(e) { alert("Erreur : " + e.message); } finally { setBusy(false); }
+  };
   const save = async (note) => {
     setBusy(true);
     try {
@@ -5281,7 +5300,11 @@ function SapinReception({ D, sk, act, sess, onDone }) {
       onDone({ title: coherent ? "Réception validée !" : "Réception enregistrée", sub:`${sapStore(sk).short} · ${sapSum(lines)} sapins reçus` });
     } catch(e) { alert("Erreur : " + e.message); } finally { setBusy(false); }
   };
-  const tryValidate = () => { if (diffs.length) setAsk({ note:"" }); else save(""); };
+  const tryValidate = () => {
+    if (empty) { alert(`Compte tes sapins : il reste ${empty} ligne${empty>1?"s":""} sans nombre (mets 0 si tu n'en as pas reçu).`); return; }
+    if (blind && !sure) { setSure(true); return; }
+    if (diffs.length) setAsk({ note:"" }); else save("");
+  };
   const sumQ = keys.reduce((a,k)=>a+sapNum(q[k]),0), sumE = keys.reduce((a,k)=>a+sapNum(expected[k]),0);
   return (
     <div className="sap-body">
@@ -5296,10 +5319,17 @@ function SapinReception({ D, sk, act, sess, onDone }) {
       </div>
       {keys.map(k => { const e = sapNum(expected[k]), v = sapNum(q[k]);
         return <div key={k} className="sap-line"><div className="who"><SapChip k={k} big/><small>Attendu {e}</small></div>
-          <div className="col"><label>Reçu</label><SapStepper value={v} disabled={!edit} color={v===e?"#2e7d32":"#c62828"} onChange={x=>setQ(s=>({ ...s, [k]:x===""?0:x }))} /></div></div>; })}
+          <div className="col"><label>Reçu</label><SapStepper value={q[k]==null||q[k]===""?"":v} placeholder="?" disabled={!edit} color={q[k]===""||q[k]==null?undefined:(v===e?"#2e7d32":"#c62828")} onChange={x=>setQ(s=>({ ...s, [k]:x }))} /></div></div>; })}
+      {blind && <div className="sap-warnlow">⚠️ Le chauffeur n'a pas noté de livraison pour toi. <b>Compte les sapins réellement arrivés</b> et mets le nombre sur chaque ligne (0 si rien). Si rien n'est arrivé, ne valide pas.</div>}
+      {sess.master && r0 && <div style={{textAlign:"center", margin:"10px 0 90px"}}><button disabled={busy} onClick={delRecep} style={{padding:"10px 16px", borderRadius:12, border:"2px solid #B3261E", color:"#B3261E", background:"#fff", fontWeight:800}}>🗑 Supprimer cette réception (master)</button></div>}
       <div className="sap-foot"><div className="in"><div className="tot"><span>{diffs.length ? <span style={{color:"#B3261E", fontWeight:700}}>{diffs.length} écart(s)</span> : "Conforme"}</span><span>Reçu <b>{sumQ}</b> / {sumE}</span></div>
         {edit ? <button className="go alt" disabled={busy} onClick={tryValidate}>{busy ? "Envoi…" : "Valider la réception"}</button>
               : <button className="go" style={{background:"#5F6F66"}} onClick={()=>setEdit(true)}>Corriger la réception</button>}</div></div>
+      {sure && !ask && <div className="modal-backdrop" onClick={()=>!busy&&setSure(false)}><div className="modal sap" style={{minHeight:0}} onClick={e=>e.stopPropagation()}>
+        <h3 style={{color:"#B3261E", margin:"0 0 10px"}}>Les sapins sont bien arrivés ?</h3>
+        <div style={{fontSize:16}}>Tu confirmes avoir <b>reçu et compté {sumQ} sapins</b> livrés par Rungis pour le <b>{sapDayFr(d, true)}</b> ?<br/><span style={{fontSize:14, color:"#5F6F66"}}>La facture (BL) part au magasin dès que tu valides.</span></div>
+        <div className="modal-actions" style={{marginTop:14}}><button className="btn-cancel" onClick={()=>setSure(false)}>Non, pas encore arrivés</button><button className="btn-confirm" style={{background:"#2e7d32"}} disabled={busy} onClick={()=>{ if (diffs.length) setAsk({ note:"" }); else save(""); }}>Oui, je les ai reçus</button></div>
+      </div></div>}
       {ask && <div className="modal-backdrop" onClick={()=>!busy&&setAsk(null)}><div className="modal sap" style={{minHeight:0}} onClick={e=>e.stopPropagation()}>
         <h3 style={{color:"#B3261E", margin:"0 0 10px"}}>Pas le même nombre que le chauffeur a déposé</h3>
         {diffs.map(k => <div key={k} style={{display:"flex", justifyContent:"space-between", alignItems:"center", padding:"5px 0"}}><SapChip k={k}/><span>attendu <b>{sapNum(expected[k])}</b> · reçu <b style={{color:"#B3261E"}}>{sapNum(q[k])}</b></span></div>)}
